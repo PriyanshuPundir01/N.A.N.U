@@ -10,8 +10,7 @@
           "auth.html",
           "style.css",
           "client.js",
-          "auth.js",
-          "users.json"
+          "auth.js"
         ]
       }
     }

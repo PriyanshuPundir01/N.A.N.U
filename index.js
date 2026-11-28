@@ -33,6 +33,14 @@ let config = {
 // Security & Hardening Configuration
 app.disable("x-powered-by");
 
+// Process-level resilience against unhandled asynchronous errors in Serverless/Vercel
+process.on("unhandledRejection", (reason) => {
+  console.error("[UNHANDLED REJECTION]", reason);
+});
+process.on("uncaughtException", (err) => {
+  console.error("[UNCAUGHT EXCEPTION]", err);
+});
+
 // 1. Security Headers (Helmet-equivalent hardening)
 app.use((_req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -190,17 +198,64 @@ app.use(express.static(__dirname, {
   }
 }));
 
-// Explicit web page routes
+// Explicit web page and static asset routes (Serverless-safe with synchronous read)
 app.get("/", (_req, res) => {
-  const indexFile = path.join(__dirname, "index.html");
-  if (fs.existsSync(indexFile)) return res.sendFile(indexFile);
+  try {
+    const indexFile = path.join(__dirname, "index.html");
+    if (fs.existsSync(indexFile)) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(fs.readFileSync(indexFile, "utf8"));
+    }
+  } catch (err) {
+    console.error("[ROUTE / ERROR]", err);
+  }
   res.send("<h1>N.A.N.U AI</h1><p>Online.</p>");
 });
 
 app.get("/auth", (_req, res) => {
-  const authFile = path.join(__dirname, "auth.html");
-  if (fs.existsSync(authFile)) return res.sendFile(authFile);
+  try {
+    const authFile = path.join(__dirname, "auth.html");
+    if (fs.existsSync(authFile)) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(fs.readFileSync(authFile, "utf8"));
+    }
+  } catch (err) {
+    console.error("[ROUTE /auth ERROR]", err);
+  }
   res.redirect("/");
+});
+
+app.get("/style.css", (_req, res) => {
+  try {
+    const cssPath = path.join(__dirname, "style.css");
+    if (fs.existsSync(cssPath)) {
+      res.setHeader("Content-Type", "text/css; charset=utf-8");
+      return res.send(fs.readFileSync(cssPath, "utf8"));
+    }
+  } catch {}
+  res.status(404).send("Not found");
+});
+
+app.get("/client.js", (_req, res) => {
+  try {
+    const jsPath = path.join(__dirname, "client.js");
+    if (fs.existsSync(jsPath)) {
+      res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+      return res.send(fs.readFileSync(jsPath, "utf8"));
+    }
+  } catch {}
+  res.status(404).send("Not found");
+});
+
+app.get("/auth.js", (_req, res) => {
+  try {
+    const jsPath = path.join(__dirname, "auth.js");
+    if (fs.existsSync(jsPath)) {
+      res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+      return res.send(fs.readFileSync(jsPath, "utf8"));
+    }
+  } catch {}
+  res.status(404).send("Not found");
 });
 
 // Serverless-safe storage: handles read-only filesystems (e.g. Vercel) gracefully
@@ -1362,6 +1417,94 @@ async function handleChatClearChats(cleanMessages, res) {
   return false;
 }
 
+// Universal Real-Time Web Search Engine (DuckDuckGo Lite + Wikipedia API fallback)
+async function searchWeb(query, maxResults = 5) {
+  if (!query || typeof query !== "string") return [];
+  const cleanQuery = query
+    .replace(/(?:search(?: the web)?(?: for)?|look up|google|browse|find info(?:rmation)? on|latest news (?:on|about)|what('?s| is) the latest on)\s+/gi, "")
+    .replace(/[^\w\s\d.-]/gi, " ")
+    .trim();
+  const targetQuery = cleanQuery.length > 2 ? cleanQuery : query.trim();
+  if (!targetQuery) return [];
+
+  // 1. DuckDuckGo Lite
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch("https://lite.duckduckgo.com/lite/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+      },
+      body: `q=${encodeURIComponent(targetQuery)}`,
+      signal: controller.signal
+    });
+    clearTimeout(timeout);
+
+    if (res.ok) {
+      const html = await res.text();
+      const linkRegex = /<a\s+[^>]*?(?:href=['"]([^'"]+)['"][^>]*?class=['"]result-link['"]|class=['"]result-link['"][^>]*?href=['"]([^'"]+)['"])[^>]*>([\s\S]*?)<\/a>/gi;
+      const snippetRegex = /<td[^>]+class=['"]result-snippet['"][^>]*>([\s\S]*?)<\/td>/gi;
+
+      const links = [];
+      let lMatch;
+      while ((lMatch = linkRegex.exec(html)) !== null) {
+        const url = lMatch[1] || lMatch[2];
+        const title = (lMatch[3] || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'").trim();
+        links.push({ url, title });
+      }
+
+      const snippets = [];
+      let sMatch;
+      while ((sMatch = snippetRegex.exec(html)) !== null) {
+        snippets.push(
+          sMatch[1].replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'").trim()
+        );
+      }
+
+      const results = [];
+      for (let i = 0; i < Math.min(links.length, maxResults); i++) {
+        if (links[i]?.title && links[i]?.url) {
+          results.push({
+            title: links[i].title,
+            url: links[i].url,
+            snippet: snippets[i] || ""
+          });
+        }
+      }
+      if (results.length > 0) return results;
+    }
+  } catch (err) {
+    console.warn("[WEB SEARCH] DDG Lite search error:", err.message);
+  }
+
+  // 2. Wikipedia Search API Fallback
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    const wikiRes = await fetch(
+      `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(targetQuery)}&utf8=&format=json`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timeout);
+
+    if (wikiRes.ok) {
+      const data = await wikiRes.json();
+      const hits = data.query?.search || [];
+      return hits.slice(0, maxResults).map(hit => ({
+        title: hit.title,
+        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/\s+/g, "_"))}`,
+        snippet: (hit.snippet || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&").trim()
+      }));
+    }
+  } catch (err) {
+    console.warn("[WEB SEARCH] Wikipedia fallback search error:", err.message);
+  }
+
+  return [];
+}
+
 app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
   const {
     messages = [],
@@ -1370,7 +1513,8 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     system = null,
     apiKey = null,
     timeZone = null,
-    clientTime = null
+    clientTime = null,
+    webSearch = true
   } = req.body || {};
 
   // Clean and validate messages array
@@ -1408,15 +1552,11 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     month: "long",
     day: "numeric"
   });
+  const currentYear = validClientDate.getFullYear();
 
   const baseSys = system || "You are N.A.N.U, a fast, intelligent, helpful AI assistant. Format code in markdown.";
-  const temporalInstruction = `\n\n[Real-Time System Context: Today is ${formattedDate}. The current local time is ${formattedTime} (${userTimeZone}). When asked about the current time, date, day of the week, month, or year, always answer accurately and concisely based on this information.]\n\n[Security Policy - Password Changes: Password changes strictly require 6-digit OTP verification. When a user asks to change or reset their password, ALWAYS first ask them to type their registered email address. Once they provide their registered email, a random 6-digit OTP is sent to that email, and they must verify the 6-digit OTP code before updating their password.]\n\n[Chat History Policy - Clearing Chats: When a user asks to clear or delete previous chats or conversation history, ALWAYS ask them to type "confirm" before permanently deleting previous chats.]`;
-  const systemContent = baseSys + temporalInstruction;
-
-  const finalMessages = [
-    { role: "system", content: systemContent },
-    ...cleanMessages.filter(m => m.role !== "system")
-  ];
+  const temporalInstruction = `\n\n[CRITICAL REAL-TIME TEMPORAL CONTEXT]:\n- Current Date: ${formattedDate}\n- Current Time: ${formattedTime} (${userTimeZone})\n- Current Year: ${currentYear}\n- User Time Zone: ${userTimeZone}\nWhen answering queries about the current time, today's date, day of the week, month, current year (${currentYear}), or recent events, ALWAYS use this exact date and time. Do NOT state that your knowledge cutoff prevents you from knowing today's date or current time.\n\n[Security Policy - Password Changes: Password changes strictly require 6-digit OTP verification. When a user asks to change or reset their password, ALWAYS first ask them to type their registered email address. Once they provide their registered email, a random 6-digit OTP is sent to that email, and they must verify the 6-digit OTP code before updating their password.]\n\n[Chat History Policy - Clearing Chats: When a user asks to clear or delete previous chats or conversation history, ALWAYS ask them to type "confirm" before permanently deleting previous chats.]`;
+  let systemContent = baseSys + temporalInstruction;
 
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.setHeader("Transfer-Encoding", "chunked");
@@ -1424,6 +1564,7 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
 
   const lastUserMsg = cleanMessages.filter(m => m.role === "user").pop()?.content || "";
+  const lastUserLower = lastUserMsg.toLowerCase().trim();
 
   // Handle clear chat conversational flow with "confirm" requirement directly
   if (await handleChatClearChats(cleanMessages, res)) {
@@ -1434,6 +1575,30 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
   if (await handleChatPasswordChange(cleanMessages, req.user, res)) {
     return;
   }
+
+  // Real-time Web Search Grounding
+  const isSimpleGreetingOrCode = /^(hi|hello|hey|yo|namaste|thanks|thank you|ok|clear|test)[!?\s]*$/i.test(lastUserLower) ||
+    /^(change password|reset password|clear chats?)$/i.test(lastUserLower);
+  const hasSearchIntent = /(?:search|browse|look up|google|latest|news|current|today|who is|who won|score|weather|stock|release date|when was|what is the price|2025|2026)/i.test(lastUserLower);
+  const shouldSearchWeb = Boolean(webSearch) && (!isSimpleGreetingOrCode || hasSearchIntent);
+
+  if (shouldSearchWeb && lastUserMsg.length > 2) {
+    try {
+      const searchResults = await searchWeb(lastUserMsg);
+      if (searchResults && searchResults.length > 0) {
+        res.write("> 🌐 *Browsed the web for live information* \n\n");
+        const formattedResults = searchResults.map((r, i) => `[Source ${i+1}]: "${r.title}"\nURL: ${r.url}\nSummary: ${r.snippet}`).join("\n\n");
+        systemContent += `\n\n[REAL-TIME LIVE WEB SEARCH RESULTS]:\n${formattedResults}\n\n[WEB GROUNDING INSTRUCTIONS]:\n1. Use the real-time web search results above to answer accurately and with up-to-date facts.\n2. Cite your sources cleanly using markdown links, e.g. [Source Name](URL).\n3. If relevant info was found, base your answer directly on these live findings.`;
+      }
+    } catch (sErr) {
+      console.warn("[WEB SEARCH] Live search execution error:", sErr.message);
+    }
+  }
+
+  const finalMessages = [
+    { role: "system", content: systemContent },
+    ...cleanMessages.filter(m => m.role !== "system")
+  ];
 
   // 1. NANU Smart — routes through Gemini Flash Lite for full AI capability
   //    Falls back to built-in local engine only if API is unavailable
@@ -1584,10 +1749,13 @@ app.use((req, res) => {
   if (req.path.startsWith("/api/")) {
     return res.status(404).json({ error: "API endpoint not found." });
   }
-  const indexFile = path.join(__dirname, "index.html");
-  if (fs.existsSync(indexFile)) {
-    return res.sendFile(indexFile);
-  }
+  try {
+    const indexFile = path.join(__dirname, "index.html");
+    if (fs.existsSync(indexFile)) {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.send(fs.readFileSync(indexFile, "utf8"));
+    }
+  } catch {}
   res.status(404).send("Page not found");
 });
 
@@ -1600,7 +1768,7 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.NOW_REGION) {
   app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
 }
 
