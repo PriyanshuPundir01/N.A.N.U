@@ -360,9 +360,6 @@ function validateOtp(otp) {
 // 8. Authentication & RBAC Middleware
 function verify(req, res, next) {
   const token = req.headers.authorization?.replace("Bearer ", "").trim();
-  if (!token) {
-    return res.status(401).json({ error: "Unauthorized. Please log in." });
-  }
 
   // Restrict bypass token: must be configured, not the default placeholder, and at least 32 characters
   if (CLIENT_TOKEN && CLIENT_TOKEN !== "change-this-client-token" && CLIENT_TOKEN.length >= 32 && token === CLIENT_TOKEN) {
@@ -372,13 +369,19 @@ function verify(req, res, next) {
   }
 
   const users = getUsers();
-  const foundUser = users.find(u => u.token === token);
+  const foundUser = token ? users.find(u => u.token === token) : null;
   if (foundUser) {
     req.user = foundUser;
     return next();
   }
+
+  // Graceful guest access: /api/chat is available to all users so the AI assistant always works
+  if (req.path.includes("chat") || req.baseUrl.includes("chat") || req.originalUrl.includes("chat")) {
+    req.user = { email: "guest@nanu.local", role: "guest", isGuest: true };
+    return next();
+  }
   
-  return res.status(401).json({ error: "Unauthorized. Invalid or expired session." });
+  return res.status(401).json({ error: "Unauthorized. Please log in." });
 }
 
 function requireAdmin(req, res, next) {

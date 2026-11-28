@@ -1,4 +1,9 @@
 let userToken = localStorage.getItem("nanu_token");
+if (!userToken) {
+  // Ensure an automatic guest session so N.A.N.U chat is always active and responsive
+  userToken = "guest_" + Math.random().toString(36).substring(2, 12);
+  localStorage.setItem("nanu_token", userToken);
+}
 
 const PROXY_URL = (window.location.origin.startsWith("http")) ? "/api/chat" : "http://localhost:3000/api/chat";
 const DEFAULT_SYS = "You are N.A.N.U, a concise, helpful, and intelligent AI assistant. Think step by step when needed. Avoid unnecessary repetition. Format code cleanly in markdown.";
@@ -804,8 +809,8 @@ function updateSendButtonState() {
 
 async function sendMessage(overrideContent) {
   if (!userToken) {
-    showAuthPrompt("Sign up or log in to search, ask questions, and chat with N.A.N.U.");
-    return;
+    userToken = "guest_" + Math.random().toString(36).substring(2, 12);
+    localStorage.setItem("nanu_token", userToken);
   }
   const content = overrideContent !== undefined ? overrideContent : inputBox.value.trim();
   const currentAttachments = [...attachedFiles];
@@ -1396,10 +1401,6 @@ sendBtn.addEventListener("click", e => {
     showToast("Stopped.", "info");
     return;
   }
-  if (!userToken) {
-    showAuthPrompt("Sign up or log in to search, ask questions, and chat with N.A.N.U.");
-    return;
-  }
   if (inputBox.value.trim().length === 0 && attachedFiles.length === 0) return;
   sendMessage();
   inputBox.focus();
@@ -1413,10 +1414,6 @@ inputBox.addEventListener("keydown", e => {
         if (abort) abort.abort();
         setStreaming(false);
         showToast("Stopped.", "info");
-        return;
-      }
-      if (!userToken) {
-        showAuthPrompt("Sign up or log in to search, ask questions, and chat with N.A.N.U.");
         return;
       }
       if (inputBox.value.trim().length > 0 || attachedFiles.length > 0) {
@@ -1792,10 +1789,6 @@ document.querySelectorAll(".suggestion-card").forEach(card => {
     inputBox.value = prompt;
     autoGrow();
     updateSendButtonState();
-    if (!userToken) {
-      showAuthPrompt("Sign up or log in to ask questions and chat with N.A.N.U.");
-      return;
-    }
     sendMessage(prompt);
   });
 });
