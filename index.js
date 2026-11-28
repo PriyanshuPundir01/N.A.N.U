@@ -18,8 +18,9 @@ const PORT = process.env.PORT || 3000;
 const CLIENT_TOKEN = process.env.CLIENT_TOKEN;
 
 let config = {
-  openaiKey: process.env.LLM_API_KEY || "",
-  openaiBaseUrl: process.env.LLM_BASE_URL || "https://api.openai.com/v1",
+  groqKey: process.env.GROQ_API_KEY || "",
+  openaiKey: process.env.LLM_API_KEY || process.env.GROQ_API_KEY || "",
+  openaiBaseUrl: process.env.LLM_BASE_URL || (process.env.GROQ_API_KEY ? "https://api.groq.com/openai/v1" : "https://api.openai.com/v1"),
   geminiKey: process.env.GEMINI_API_KEY || "",
   openrouterKey: process.env.OPENROUTER_API_KEY || "",
   defaultModel: process.env.LLM_MODEL || "gemini-flash-lite-latest",
@@ -46,7 +47,7 @@ app.use((_req, res, next) => {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; " +
     "font-src 'self' https://fonts.gstatic.com; " +
     "img-src 'self' data: blob: https:; " +
-    "connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai; " +
+    "connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com; " +
     "frame-ancestors 'none';"
   );
   next();
@@ -685,7 +686,8 @@ app.post("/api/auth/update-profile", verify, authRateLimiter, (req, res) => {
 app.get("/api/config", verify, (req, res) => {
   const isAdmin = Boolean(req.user?.isAdmin);
   res.json({
-    hasOpenAI: Boolean(config.openaiKey && !config.openaiKey.startsWith("sk-...")),
+    hasGroq: Boolean(config.groqKey || (config.openaiBaseUrl && config.openaiBaseUrl.includes("groq"))),
+    hasOpenAI: Boolean(config.openaiKey && !config.openaiKey.startsWith("sk-...") && !config.openaiBaseUrl.includes("groq")),
     hasGemini: Boolean(config.geminiKey),
     hasOpenRouter: Boolean(config.openrouterKey),
     hasEmailSmtp: Boolean(config.emailUser && config.emailPass),
@@ -697,7 +699,8 @@ app.get("/api/config", verify, (req, res) => {
 
 // Protected Admin-Only Route
 app.post("/api/settings", verify, requireAdmin, (req, res) => {
-  const { openaiKey, geminiKey, openrouterKey, defaultModel, openaiBaseUrl, emailUser, emailPass } = req.body || {};
+  const { groqKey, openaiKey, geminiKey, openrouterKey, defaultModel, openaiBaseUrl, emailUser, emailPass } = req.body || {};
+  if (groqKey !== undefined) config.groqKey = String(groqKey).trim();
   if (openaiKey !== undefined) config.openaiKey = String(openaiKey).trim();
   if (geminiKey !== undefined) config.geminiKey = String(geminiKey).trim();
   if (openrouterKey !== undefined) config.openrouterKey = String(openrouterKey).trim();
@@ -709,6 +712,7 @@ app.post("/api/settings", verify, requireAdmin, (req, res) => {
   try {
     const envPath = path.join(__dirname, ".env");
     let content = `PORT=${PORT}\nCLIENT_TOKEN=${CLIENT_TOKEN || "change-this-client-token"}\n`;
+    if (config.groqKey) content += `GROQ_API_KEY=${config.groqKey}\n`;
     content += `LLM_API_KEY=${config.openaiKey}\n`;
     content += `LLM_BASE_URL=${config.openaiBaseUrl}\n`;
     content += `LLM_MODEL=${config.defaultModel}\n`;
@@ -723,6 +727,7 @@ app.post("/api/settings", verify, requireAdmin, (req, res) => {
 
   res.json({
     success: true,
+    hasGroq: Boolean(config.groqKey || (config.openaiBaseUrl && config.openaiBaseUrl.includes("groq"))),
     hasEmailSmtp: Boolean(config.emailUser && config.emailPass),
     emailUser: config.emailUser || "",
     config: { defaultModel: config.defaultModel }
@@ -733,6 +738,8 @@ app.get("/api/models", verify, (_req, res) => {
   res.json({
     models: [
       { id: "gemini-flash-lite-latest", name: "N.A.N.U Flash — Fastest & Free", provider: "gemini", isFree: true, recommended: true },
+      { id: "groq/qwen/qwen3.8-27b", name: "Groq Speed (Qwen 27B) — Ultra Fast", provider: "groq", isFree: true },
+      { id: "groq/openai/gpt-oss-120b", name: "Groq Pro (GPT-OSS 120B) — Reasoning", provider: "groq", isFree: true },
       { id: "gemini-2.0-flash", name: "N.A.N.U Pro — Deep Reasoning & Free", provider: "gemini", isFree: true },
       { id: "nanu-smart", name: "N.A.N.U Smart — Offline Engine", provider: "local", isFree: true }
     ]
@@ -822,6 +829,24 @@ async function callOpenAI(messages, model, temperature, customKey, res) {
     messages, model, temperature, 
     customKey || config.openaiKey, 
     config.openaiBaseUrl, res
+  );
+}
+
+// Call Groq Ultra-Fast LPU API
+async function callGroq(messages, model, temperature, customKey, res) {
+  const key = customKey || config.groqKey || config.openaiKey;
+  let actualModel = (model || "qwen/qwen3.8-27b").replace(/^groq\//, "");
+  if (!actualModel.includes("/")) {
+    if (actualModel.includes("qwen")) actualModel = "qwen/" + actualModel;
+    else if (actualModel.includes("gpt")) actualModel = "openai/" + actualModel;
+  }
+  return callOpenAICompatibleAPI(
+    messages,
+    actualModel,
+    temperature || 0.7,
+    key,
+    "https://api.groq.com/openai/v1",
+    res
   );
 }
 
@@ -1451,7 +1476,29 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     }
   }
 
-  // 3. OpenRouter model
+  // 3. Groq model (Ultra-Fast LPU)
+  if (model.startsWith("groq/") || model === "qwen/qwen3.8-27b" || model === "openai/gpt-oss-120b") {
+    try {
+      await callGroq(finalMessages, model, temperature, apiKey, res);
+      res.end();
+      return;
+    } catch (err) {
+      console.warn("Groq service error, attempting Gemini/fallback:", err.message || err);
+      if (config.geminiKey) {
+        try {
+          res.write("> ℹ️ *Note: Routed to Google Gemini:* \n\n");
+          await callGemini(finalMessages, "gemini-flash-lite-latest", null, res);
+          res.end();
+          return;
+        } catch (gErr) {}
+      }
+      await streamFallback(lastUserMsg, res, `> ⚠️ *Live AI is currently busy. Answered via N.A.N.U engine:*`, clientTimeInfo);
+      res.end();
+      return;
+    }
+  }
+
+  // 4. OpenRouter model
   if (model.includes("/") || model.endsWith(":free")) {
     try {
       await callOpenRouter(finalMessages, model, apiKey, res);

@@ -1585,7 +1585,10 @@ if (composerMicBtn) {
 // -------------------------------------------------------------
 const MODEL_DISPLAY_INFO = {
   "gemini-flash-lite-latest": { name: "N.A.N.U Flash", fullName: "N.A.N.U Flash", icon: "⚡" },
-  "gemini-2.0-flash": { name: "N.A.N.U Pro", fullName: "N.A.N.U Pro (Reasoning)", icon: "🧠" },
+  "groq/qwen/qwen3.8-27b": { name: "Groq Speed", fullName: "Groq Speed (Qwen 27B)", icon: "🚀" },
+  "groq/qwen3.8-27b": { name: "Groq Speed", fullName: "Groq Speed (Qwen 27B)", icon: "🚀" },
+  "groq/openai/gpt-oss-120b": { name: "Groq Pro", fullName: "Groq Pro (GPT-OSS 120B)", icon: "🧠" },
+  "gemini-2.0-flash": { name: "N.A.N.U Pro", fullName: "N.A.N.U Pro (Reasoning)", icon: "🔮" },
   "nanu-smart": { name: "N.A.N.U Smart", fullName: "N.A.N.U Smart (Offline)", icon: "💻" }
 };
 

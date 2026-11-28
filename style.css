@@ -1579,6 +1579,26 @@ textarea#inputBox::placeholder {
   color: #fbbf24;
 }
 
+.m-tag-groq {
+  background: rgba(249, 115, 22, 0.12);
+  color: #ea580c;
+  border: 1px solid rgba(249, 115, 22, 0.25);
+}
+
+[data-theme="dark"] .m-tag-groq {
+  color: #fb923c;
+}
+
+.m-icon-groq {
+  background: rgba(249, 115, 22, 0.15) !important;
+  color: #ea580c !important;
+}
+
+[data-theme="dark"] .m-icon-groq {
+  background: rgba(249, 115, 22, 0.2) !important;
+  color: #fb923c !important;
+}
+
 .m-tag-pro {
   background: rgba(168, 85, 247, 0.12);
   color: #9333ea;
