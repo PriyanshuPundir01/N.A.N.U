@@ -1291,7 +1291,7 @@ async function streamFallback(prompt, res, notice = "", clientTimeInfo = null) {
 
     // Startup ideas
     if (lower.includes("startup") || lower.includes("business idea")) {
-      return `## 🚀 High-Potential AI Startup Ideas (2025)\n\n1. **Autonomous Code Auditor** — AI that patches security vulnerabilities before PR review\n2. **Personalized AI Tutor** — Adapts explanations to student comprehension in real-time\n3. **Regulatory Compliance Copilot** — Audits codebases for GDPR, HIPAA, EU AI Act\n4. **Synthetic Video Localizer** — Translates video with voice preservation and lip-sync\n5. **AI Legal Analyzer** — Flags risky clauses in contracts instantly\n6. **Predictive Health Screening** — Analyzes wearable data to predict health events`;
+      return `## 🚀 High-Potential AI Startup Ideas (2026)\n\n1. **Autonomous Code Auditor** — AI that patches security vulnerabilities before PR review\n2. **Personalized AI Tutor** — Adapts explanations to student comprehension in real-time\n3. **Regulatory Compliance Copilot** — Audits codebases for GDPR, HIPAA, EU AI Act\n4. **Synthetic Video Localizer** — Translates video with voice preservation and lip-sync\n5. **AI Legal Analyzer** — Flags risky clauses in contracts instantly\n6. **Predictive Health Screening** — Analyzes wearable data to predict health events`;
     }
 
     // Thanks
