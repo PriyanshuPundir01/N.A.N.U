@@ -1450,47 +1450,6 @@ textarea#inputBox::placeholder {
   animation: pulseRecord 1.5s infinite;
 }
 
-/* Web Search Toggle Button */
-.composer-web-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: #64748b;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background var(--transition), color var(--transition), transform 0.15s ease;
-  padding: 0;
-}
-
-[data-theme="dark"] .composer-web-btn {
-  color: #94a3b8;
-}
-
-.composer-web-btn:hover {
-  background: rgba(0, 0, 0, 0.06);
-  color: var(--text);
-}
-
-[data-theme="dark"] .composer-web-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-}
-
-.composer-web-btn.active {
-  color: #0284c7 !important;
-  background: rgba(14, 165, 233, 0.12) !important;
-}
-
-[data-theme="dark"] .composer-web-btn.active {
-  color: #38bdf8 !important;
-  background: rgba(56, 189, 248, 0.15) !important;
-}
-
 .m-icon-web {
   background: rgba(14, 165, 233, 0.12);
   color: #0284c7;
@@ -2141,7 +2100,6 @@ textarea#inputBox::placeholder {
     line-height: 1.4;
   }
 
-  .composer-web-btn,
   .composer-mic-btn,
   .composer-send-btn {
     width: 33px;
@@ -2208,17 +2166,6 @@ textarea#inputBox::placeholder {
     width: 135px;
     height: 135px;
     margin-bottom: 14px;
-  }
-
-  .intro-highlights {
-    gap: 5px;
-    margin-top: 10px;
-    padding: 0 16px;
-  }
-
-  .intro-pill {
-    font-size: 10px;
-    padding: 3px 8px;
   }
 
   .intro-progress-track {
@@ -2575,29 +2522,6 @@ textarea#inputBox::placeholder {
   background: #38bdf8;
   box-shadow: 0 0 8px #38bdf8;
   animation: pulseDot 1.4s ease-in-out infinite;
-}
-
-/* Intro Highlights & Progress */
-.intro-highlights {
-  display: flex;
-  gap: 8px;
-  margin-top: 14px;
-  flex-wrap: wrap;
-  justify-content: center;
-  opacity: 0;
-  transform: translateY(6px);
-  animation: taglineReveal 0.6s ease 1.2s forwards;
-}
-
-.intro-pill {
-  font-size: 11px;
-  font-weight: 500;
-  color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 5px 12px;
-  border-radius: 20px;
-  backdrop-filter: blur(6px);
 }
 
 .intro-progress-track {

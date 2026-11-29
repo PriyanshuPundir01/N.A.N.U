@@ -606,10 +606,10 @@ async function sendEmailOtp(toEmail, otp) {
       `
     });
 
-    console.log(`\n[EMAIL SYSTEM] ✉️ Real email successfully delivered to ${toEmail}! MessageId: ${info.messageId}\n`);
+    console.log(`[EMAIL SYSTEM] Real email successfully dispatched. MessageId: ${info.messageId}`);
     return { sent: true };
   } catch (err) {
-    console.error(`\n[EMAIL SYSTEM] ❌ SMTP delivery failed for ${toEmail}: ${err.message}\n`);
+    console.error(`[EMAIL SYSTEM] SMTP delivery failed: ${err.message}`);
     return {
       sent: false,
       error: `Email delivery failed: ${err.message}. Please verify your Gmail address and App Password.`
@@ -1415,7 +1415,7 @@ async function handleChatPasswordChange(cleanMessages, reqUser, res) {
     targetUser.token = crypto.randomBytes(32).toString("hex");
     saveUsers(users);
 
-    console.log(`\n\n[AUTH SYSTEM] 🎉 Password successfully updated for ${targetUser.email} via AI Chat!\n\n`);
+    console.log(`[AUTH SYSTEM] Password successfully updated for account.`);
 
     const text = `## 🎉 Password Successfully Updated!\n\nYour 6-digit OTP code has been verified and your account password for **${targetUser.email}** has been updated successfully!\n\nYou can now use your new password for all future logins.`;
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
@@ -1435,7 +1435,7 @@ async function handleChatPasswordChange(cleanMessages, reqUser, res) {
         targetUser.otpExpiry = null;
         targetUser.token = crypto.randomBytes(32).toString("hex");
         saveUsers(users);
-        console.log(`\n\n[AUTH SYSTEM] 🎉 Password successfully updated for ${targetUser.email} via AI Chat!\n\n`);
+        console.log(`[AUTH SYSTEM] Password successfully updated for account.`);
         const text = `## 🎉 Password Successfully Updated!\n\nYour account password for **${targetUser.email}** has been updated successfully!\n\nYou can now use your new password for future logins.`;
         res.setHeader("Content-Type", "text/plain; charset=utf-8");
         res.end(text);
