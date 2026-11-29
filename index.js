@@ -1641,7 +1641,13 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     try {
       const searchResults = await searchWeb(lastUserMsg);
       if (searchResults && searchResults.length > 0) {
-        res.write("> 🌐 *Browsed the web for live information* \n\n");
+        const thinkingPhrases = [
+          "> 🧠 *N.A.N.U is thinking… synthesizing neural insights* \n\n",
+          "> ⚡ *N.A.N.U is thinking… exploring neural pathways* \n\n",
+          "> 🔮 *N.A.N.U is deep in thought… processing intelligence* \n\n"
+        ];
+        const pickedPhrase = thinkingPhrases[Math.floor(Math.random() * thinkingPhrases.length)];
+        res.write(pickedPhrase);
         const formattedResults = searchResults.map((r, i) => `[Source ${i+1}]: "${r.title}"\nURL: ${r.url}\nSummary: ${r.snippet}`).join("\n\n");
         systemContent += `\n\n[REAL-TIME LIVE WEB SEARCH RESULTS]:\n${formattedResults}\n\n[WEB GROUNDING INSTRUCTIONS]:\n1. Use the real-time web search results above to answer accurately and with up-to-date facts.\n2. Cite your sources cleanly using markdown links, e.g. [Source Name](URL).\n3. If relevant info was found, base your answer directly on these live findings.`;
       }

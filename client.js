@@ -672,7 +672,7 @@ function clearMessages() {
 function setStreaming(on) {
   streaming = on;
   if (statusPill) {
-    statusPill.textContent = on ? "Generating…" : "Idle";
+    statusPill.textContent = on ? (isThinkingEnabled ? "🧠 Deep Thinking…" : "🧠 N.A.N.U Thinking…") : "Idle";
     statusPill.classList.toggle("on", on);
   }
   if (stopBtn) {
@@ -753,8 +753,12 @@ function appendBubble(role, text = "", typing = false, preRendered = false, atta
 
   if (typing) {
     const typingEl = document.createElement("div");
-    typingEl.className = "typing-indicator";
-    typingEl.innerHTML = "<span></span><span></span><span></span>";
+    typingEl.className = "typing-indicator nanu-thinking-indicator";
+    typingEl.innerHTML = `
+      <span class="nanu-thinking-orb"></span>
+      <span class="nanu-thinking-label">${isThinkingEnabled ? "N.A.N.U is in deep thought…" : "N.A.N.U is thinking…"}</span>
+      <span class="nanu-thinking-dots"><span></span><span></span><span></span></span>
+    `;
     contentEl.appendChild(typingEl);
   }
 

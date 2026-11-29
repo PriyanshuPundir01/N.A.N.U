@@ -1007,28 +1007,54 @@ body {
   }
 }
 
-/* Typing bounce indicator */
+/* Typing & Thinking Indicator */
 .typing-indicator {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 0;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
 }
 
-.typing-indicator span {
-  width: 7px;
-  height: 7px;
+.nanu-thinking-orb {
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--text-muted);
-  opacity: 0.5;
+  background: #38bdf8;
+  box-shadow: 0 0 10px #38bdf8;
+  animation: pulseDot 1.4s ease-in-out infinite;
+}
+
+.nanu-thinking-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #38bdf8;
+  letter-spacing: 0.02em;
+}
+
+.nanu-thinking-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.nanu-thinking-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #38bdf8;
+  opacity: 0.6;
   animation: typingBounce 1.2s ease-in-out infinite;
 }
 
-.typing-indicator span:nth-child(2) {
+.nanu-thinking-dots span:nth-child(2) {
   animation-delay: 0.18s;
 }
 
-.typing-indicator span:nth-child(3) {
+.nanu-thinking-dots span:nth-child(3) {
   animation-delay: 0.36s;
 }
 
