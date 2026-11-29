@@ -18,6 +18,7 @@ const STOP_ICON_HTML = `<svg class="send-icon-stop" width="13" height="13" viewB
 const $ = id => document.getElementById(id);
 const introSplash = $("introSplash");
 const introSkipBtn = $("introSkipBtn");
+const introPortalVideo = $("introPortalVideo");
 const topbarAuthGroup = $("topbarAuthGroup");
 const authPromptModal = $("authPromptModal");
 const closeAuthPromptBtn = $("closeAuthPromptBtn");
@@ -78,17 +79,32 @@ function initIntroAnimation() {
   if (!introSplash) return;
   let dismissed = false;
 
+  if (introPortalVideo) {
+    try {
+      introPortalVideo.muted = true;
+      const playPromise = introPortalVideo.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Autoplay was prevented or postponed by browser policy
+        });
+      }
+    } catch (e) {}
+  }
+
   function dismissIntro() {
     if (dismissed) return;
     dismissed = true;
+    if (introPortalVideo) {
+      try { introPortalVideo.pause(); } catch (e) {}
+    }
     introSplash.classList.add("fade-out");
     setTimeout(() => {
       introSplash.style.display = "none";
-    }, 600);
+    }, 550);
   }
 
-  // Auto transition to N.A.N.U interface after 2.5s companion + name reveal animation
-  const timer = setTimeout(dismissIntro, 2500);
+  // Smooth welcoming display time (~3.2s) - eye-catching yet fast
+  const timer = setTimeout(dismissIntro, 3200);
 
   if (introSkipBtn) {
     introSkipBtn.addEventListener("click", (e) => {

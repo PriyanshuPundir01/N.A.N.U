@@ -56,6 +56,7 @@ app.use((_req, res, next) => {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; " +
     "font-src 'self' https://fonts.gstatic.com; " +
     "img-src 'self' data: blob: https:; " +
+    "media-src 'self' data: blob:; " +
     "connect-src 'self' https://generativelanguage.googleapis.com https://api.openai.com https://openrouter.ai https://api.groq.com https://lite.duckduckgo.com https://en.wikipedia.org; " +
     "frame-ancestors 'none';"
   );
@@ -257,6 +258,56 @@ app.get("/auth.js", (_req, res) => {
     }
   } catch {}
   res.status(404).send("Not found");
+});
+
+app.get("/nanu-avatar.png", (_req, res) => {
+  try {
+    const imgPath = path.join(__dirname, "nanu-avatar.png");
+    if (fs.existsSync(imgPath)) {
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.sendFile(imgPath);
+    }
+  } catch {}
+  res.status(404).send("Not found");
+});
+
+app.get("/nanu-intro.mp4", (req, res) => {
+  try {
+    const vidPath = path.join(__dirname, "nanu-intro.mp4");
+    if (!fs.existsSync(vidPath)) {
+      return res.status(404).send("Not found");
+    }
+    const stat = fs.statSync(vidPath);
+    const fileSize = stat.size;
+    const range = req.headers.range;
+
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+
+    if (range) {
+      const parts = range.replace(/bytes=/, "").split("-");
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+      const chunksize = end - start + 1;
+      const file = fs.createReadStream(vidPath, { start, end });
+      res.writeHead(206, {
+        "Content-Range": `bytes ${start}-${end}/${fileSize}`,
+        "Content-Length": chunksize,
+        "Content-Type": "video/mp4"
+      });
+      file.pipe(res);
+    } else {
+      res.writeHead(200, {
+        "Content-Length": fileSize,
+        "Content-Type": "video/mp4"
+      });
+      fs.createReadStream(vidPath).pipe(res);
+    }
+  } catch (err) {
+    console.error("[VIDEO STREAM ERROR]", err.message);
+    if (!res.headersSent) res.status(500).send("Video stream error");
+  }
 });
 
 // Serverless-safe storage: handles read-only filesystems (e.g. Vercel) gracefully

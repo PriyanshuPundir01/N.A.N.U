@@ -10,7 +10,9 @@
           "auth.html",
           "style.css",
           "client.js",
-          "auth.js"
+          "auth.js",
+          "nanu-avatar.png",
+          "nanu-intro.mp4"
         ]
       }
     }

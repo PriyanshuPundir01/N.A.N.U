@@ -31,4 +31,5 @@ Thumbs.db
 
 # 6. Temporary / Generated Media
 *.mp4
+!nanu-intro.mp4
 Gemini_Generated_*

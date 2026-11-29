@@ -25,33 +25,37 @@
 </head>
 <body>
 
-<!-- N.A.N.U Companion & Name Reveal Intro Splash -->
+<!-- N.A.N.U Animated Cyberpunk Welcoming Opening Splash -->
 <div class="intro-splash" id="introSplash">
   <button class="intro-skip-btn" id="introSkipBtn" title="Skip animation">Skip ✕</button>
   <div class="intro-content">
-    <!-- Companion Entity -->
-    <div class="companion-wrap">
-      <div class="companion-halo"></div>
-      <div class="companion-orbit-ring companion-orbit-1"></div>
-      <div class="companion-orbit-ring companion-orbit-2"></div>
-      <div class="companion-orbit-ring companion-orbit-3"></div>
-      <div class="companion-core">
-        <div class="companion-core-inner">
-          <div class="companion-face">
-            <div class="companion-eye eye-left"></div>
-            <div class="companion-eye eye-right"></div>
-          </div>
-        </div>
+    <!-- Holographic Avatar Portal -->
+    <div class="intro-portal-container">
+      <div class="intro-portal-halo"></div>
+      <div class="intro-orbit-ring ring-1"></div>
+      <div class="intro-orbit-ring ring-2"></div>
+      
+      <div class="intro-portal-frame">
+        <video
+          class="intro-portal-video"
+          id="introPortalVideo"
+          src="nanu-intro.mp4"
+          poster="nanu-avatar.png"
+          autoplay
+          muted
+          playsinline
+          loop
+        ></video>
+        <div class="intro-video-overlay"></div>
       </div>
-      <div class="companion-sparkles">
-        <span class="sparkle s1">✦</span>
-        <span class="sparkle s2">✦</span>
-        <span class="sparkle s3">✦</span>
-        <span class="sparkle s4">✦</span>
+
+      <div class="intro-status-pill">
+        <span class="pulse-dot"></span>
+        <span>NEURAL CORE ONLINE</span>
       </div>
     </div>
 
-    <!-- Name Reveal -->
+    <!-- Name & Welcome Greeting -->
     <div class="intro-name-wrap">
       <div class="intro-name-reveal">
         <span class="intro-letter l-1">N</span>
@@ -62,7 +66,19 @@
         <span class="intro-dot d-3">.</span>
         <span class="intro-letter l-4">U</span>
       </div>
-      <div class="intro-tagline">Your Intelligent AI Companion</div>
+      <div class="intro-tagline">Neural Adaptive Network Utility • AI Companion</div>
+
+      <!-- Feature Highlights -->
+      <div class="intro-highlights">
+        <span class="intro-pill">⚡ Ultra-Fast Groq & Gemini</span>
+        <span class="intro-pill">🌐 Live Web Search</span>
+        <span class="intro-pill">🔒 End-to-End Secure</span>
+      </div>
+
+      <!-- Energy Loading Line -->
+      <div class="intro-progress-track">
+        <div class="intro-progress-bar"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -151,9 +167,11 @@
     <main class="chat-area" id="chatArea">
       <!-- Empty State -->
       <div class="empty-state" id="emptyState">
-        <div class="empty-orb-wrap">
-          <div class="empty-orb"></div>
-          <div class="empty-orb-ring"></div>
+        <div class="empty-companion-wrap">
+          <div class="empty-companion-halo"></div>
+          <div class="empty-companion-ring"></div>
+          <img src="nanu-avatar.png" alt="N.A.N.U" class="empty-companion-avatar" />
+          <div class="empty-companion-badge">⚡ AI</div>
         </div>
         <h1 class="empty-title">Hi, I'm <span class="gradient-text">N.A.N.U</span></h1>
         <p class="empty-sub">Your fast, intelligent AI assistant. Ask me anything.</p>
