@@ -87,7 +87,7 @@
 
 ### ◈ 4. Cybernetic Companion Avatar — 3D Holographic Parallax &amp; Web Audio Harmonics
 <kbd>
-  <img src="screenshots/nanu_companion.png" alt="N.A.N.U Holographic Cybernetic Companion" width="60%" style="border-radius: 8px; border: 2px solid #ff007f; box-shadow: 0 0 30px rgba(255, 0, 127, 0.25);" />
+  <img src="screenshots/nanu_companion.png" alt="N.A.N.U Holographic Cybernetic Companion" width="90%" style="border-radius: 8px; border: 2px solid #ff007f; box-shadow: 0 0 30px rgba(255, 0, 127, 0.25);" />
 </kbd>
 <br/>
 <sub style="font-family: 'Bookman Old Style', 'URW Bookman', serif;"><b>◈ Figure 1.3:</b> Interactive cybernetic portal companion with cursor-following 3D tilt mechanics, multi-layer orbital rings, synthesized Web Audio chime, and smooth intro morph transition.</sub>
