@@ -1655,8 +1655,23 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     ...cleanMessages.filter(m => m.role !== "system")
   ];
 
-  // 1. NANU Smart — Pure Built-in Local Engine (Offline Ready, Instant Math & Time, Zero External Dependency)
+  // 1. NANU Smart — Automatically switches from offline to fastest model to answer when online
   if (model === "nanu-smart") {
+    const lower = lastUserMsg.toLowerCase();
+    const isBasicUtility = /^(what('?s| is) (the )?(current )?(time|date|day)|what time is it|today'?s date)/i.test(lower) || /^[0-9+\-*/().\s^%]+$/.test(lastUserMsg.trim());
+
+    if (!isBasicUtility && (config.geminiKey || config.groqKey)) {
+      try {
+        console.log("[Auto-Switch] Switching from offline mode to fastest model (N.A.N.U Flash) to answer:", lastUserMsg.slice(0, 60));
+        res.write("> ⚡ *Auto-switched from offline mode to fastest model (N.A.N.U Flash) to answer:* \n\n");
+        await callGemini(finalMessages, "gemini-flash-lite-latest", apiKey, res);
+        res.end();
+        return;
+      } catch (err) {
+        console.warn("[Auto-Switch] Fastest model error, answering via local fallback:", err.message);
+      }
+    }
+    // Pure offline fallback if no API keys or basic utility
     await streamFallback(lastUserMsg, res, "", clientTimeInfo);
     res.end();
     return;

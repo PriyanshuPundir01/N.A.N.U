@@ -881,12 +881,20 @@ async function sendMessage(overrideContent) {
     ? sysPrompt + " Think deeply step-by-step before answering. Break your thoughts down clearly."
     : sysPrompt;
 
+  let targetModel = getActiveModel();
+  // Automatically switch from offline to the fastest model when sending a message online
+  if (targetModel === "nanu-smart" && (navigator.onLine !== false)) {
+    targetModel = "gemini-flash-lite-latest";
+    setActiveModel("gemini-flash-lite-latest", "⚡", "N.A.N.U Flash", false);
+    showToast("⚡ Auto-switched from offline to fastest model: N.A.N.U Flash");
+  }
+
   try {
     const res = await fetch(PROXY_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + userToken },
       body: JSON.stringify({
-        model: getActiveModel(),
+        model: targetModel,
         temperature: 0.7,
         system: effectiveSys,
         messages: userMessages,
@@ -1723,6 +1731,19 @@ if ($("modelSelect")) {
     setActiveModel(val, info.icon, info.name, false);
   });
 }
+
+// Automatically switch between offline and fastest model on network status transitions
+window.addEventListener("online", () => {
+  if (getActiveModel() === "nanu-smart") {
+    setActiveModel("gemini-flash-lite-latest", "⚡", "N.A.N.U Flash", false);
+    showToast("⚡ Internet reconnected: Auto-switched to fastest model (N.A.N.U Flash)");
+  }
+});
+
+window.addEventListener("offline", () => {
+  setActiveModel("nanu-smart", "💻", "N.A.N.U Smart", false);
+  showToast("📶 Offline detected: Auto-switched to N.A.N.U Smart (Offline Engine)");
+});
 
 // Attachment button & file upload
 if (composerAddBtn && fileAttachmentInput) {
