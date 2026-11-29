@@ -1663,12 +1663,13 @@ if (composerMicBtn) {
 // Search Bar Model Switcher & Selection
 // -------------------------------------------------------------
 const MODEL_DISPLAY_INFO = {
+  "nanu-smart": { name: "N.A.N.U Instant", fullName: "N.A.N.U Instant (Offline Engine)", icon: "💻" },
+  "groq/qwen/qwen3.8-27b": { name: "N.A.N.U Turbo", fullName: "N.A.N.U Turbo (Groq LPU)", icon: "🚀" },
   "gemini-flash-lite-latest": { name: "N.A.N.U Flash", fullName: "N.A.N.U Flash (Gemini)", icon: "⚡" },
-  "groq/qwen/qwen3.8-27b": { name: "Groq Speed", fullName: "Groq Speed (Qwen 27B)", icon: "🚀" },
-  "groq/openai/gpt-oss-120b": { name: "Groq Pro", fullName: "Groq Pro (GPT-OSS 120B)", icon: "🧠" },
-  "gemini-flash-latest": { name: "N.A.N.U Pro", fullName: "N.A.N.U Pro (Gemini)", icon: "🔮" },
-  "gemini-2.0-flash": { name: "N.A.N.U Pro", fullName: "N.A.N.U Pro (Gemini)", icon: "🔮" },
-  "nanu-smart": { name: "N.A.N.U Smart", fullName: "N.A.N.U Smart (Offline Engine)", icon: "💻" }
+  "gemini-flash-latest": { name: "N.A.N.U Pro", fullName: "N.A.N.U Pro (Deep Multimodal)", icon: "🔮" },
+  "groq/openai/gpt-oss-120b": { name: "N.A.N.U Ultra", fullName: "N.A.N.U Ultra (120B CoT Reasoning)", icon: "🧠" },
+  // Compatibility aliases
+  "gemini-2.0-flash": { name: "N.A.N.U Pro", fullName: "N.A.N.U Pro (Gemini)", icon: "🔮" }
 };
 
 function getActiveModel() {

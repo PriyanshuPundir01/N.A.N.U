@@ -249,6 +249,41 @@
                   <span class="model-menu-badge">Free Tier</span>
                 </div>
 
+                <!-- Tier 1: 0ms Local Offline -->
+                <button type="button" class="model-menu-item" data-model="nanu-smart" data-icon="💻" data-name="N.A.N.U Instant">
+                  <div class="m-icon-wrap m-icon-smart">
+                    <span class="m-icon">💻</span>
+                  </div>
+                  <div class="m-info">
+                    <div class="m-name-row">
+                      <span class="m-name">N.A.N.U Instant</span>
+                      <span class="m-tag m-tag-smart">0 ms Offline</span>
+                    </div>
+                    <div class="m-desc">Instant local logic, math & time · Auto-switches online</div>
+                  </div>
+                  <div class="m-check-wrap">
+                    <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- Tier 2: Sub-second Groq LPU -->
+                <button type="button" class="model-menu-item" data-model="groq/qwen/qwen3.8-27b" data-icon="🚀" data-name="N.A.N.U Turbo">
+                  <div class="m-icon-wrap m-icon-groq">
+                    <span class="m-icon">🚀</span>
+                  </div>
+                  <div class="m-info">
+                    <div class="m-name-row">
+                      <span class="m-name">N.A.N.U Turbo</span>
+                      <span class="m-tag m-tag-groq">800+ tok/s</span>
+                    </div>
+                    <div class="m-desc">Sub-second Groq LPU inference · Ultra-fast generation</div>
+                  </div>
+                  <div class="m-check-wrap">
+                    <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- Tier 3: Balanced High-Speed Gemini Flash Lite -->
                 <button type="button" class="model-menu-item active" data-model="gemini-flash-lite-latest" data-icon="⚡" data-name="N.A.N.U Flash">
                   <div class="m-icon-wrap m-icon-flash">
                     <span class="m-icon">⚡</span>
@@ -256,47 +291,16 @@
                   <div class="m-info">
                     <div class="m-name-row">
                       <span class="m-name">N.A.N.U Flash</span>
-                      <span class="m-tag m-tag-flash">Fastest</span>
+                      <span class="m-tag m-tag-flash">Recommended</span>
                     </div>
-                    <div class="m-desc">Instant responses & high-speed reasoning</div>
+                    <div class="m-desc">High-speed multimodal AI · Live web search & vision</div>
                   </div>
                   <div class="m-check-wrap">
                     <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
                 </button>
 
-                <button type="button" class="model-menu-item" data-model="groq/qwen/qwen3.8-27b" data-icon="🚀" data-name="Groq Speed">
-                  <div class="m-icon-wrap m-icon-groq">
-                    <span class="m-icon">🚀</span>
-                  </div>
-                  <div class="m-info">
-                    <div class="m-name-row">
-                      <span class="m-name">Groq Speed</span>
-                      <span class="m-tag m-tag-groq">Ultra Fast</span>
-                    </div>
-                    <div class="m-desc">Sub-second inference · Qwen 27B on Groq LPU</div>
-                  </div>
-                  <div class="m-check-wrap">
-                    <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                  </div>
-                </button>
-
-                <button type="button" class="model-menu-item" data-model="groq/openai/gpt-oss-120b" data-icon="🧠" data-name="Groq Pro">
-                  <div class="m-icon-wrap m-icon-groq">
-                    <span class="m-icon">🧠</span>
-                  </div>
-                  <div class="m-info">
-                    <div class="m-name-row">
-                      <span class="m-name">Groq Pro</span>
-                      <span class="m-tag m-tag-groq">120B Model</span>
-                    </div>
-                    <div class="m-desc">Heavyweight 120B parameter reasoning on Groq LPU</div>
-                  </div>
-                  <div class="m-check-wrap">
-                    <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-                  </div>
-                </button>
-
+                <!-- Tier 4: Deep Multimodal Gemini Pro -->
                 <button type="button" class="model-menu-item" data-model="gemini-flash-latest" data-icon="🔮" data-name="N.A.N.U Pro">
                   <div class="m-icon-wrap m-icon-pro">
                     <span class="m-icon">🔮</span>
@@ -304,25 +308,26 @@
                   <div class="m-info">
                     <div class="m-name-row">
                       <span class="m-name">N.A.N.U Pro</span>
-                      <span class="m-tag m-tag-pro">Advanced</span>
+                      <span class="m-tag m-tag-pro">Deep Search</span>
                     </div>
-                    <div class="m-desc">Full Gemini Flash · Complex logic & multimodal</div>
+                    <div class="m-desc">Extended multimodal reasoning, documents & deep search</div>
                   </div>
                   <div class="m-check-wrap">
                     <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
                   </div>
                 </button>
 
-                <button type="button" class="model-menu-item" data-model="nanu-smart" data-icon="💻" data-name="N.A.N.U Smart">
-                  <div class="m-icon-wrap m-icon-smart">
-                    <span class="m-icon">💻</span>
+                <!-- Tier 5: Heavyweight 120B CoT Reasoning -->
+                <button type="button" class="model-menu-item" data-model="groq/openai/gpt-oss-120b" data-icon="🧠" data-name="N.A.N.U Ultra">
+                  <div class="m-icon-wrap m-icon-groq">
+                    <span class="m-icon">🧠</span>
                   </div>
                   <div class="m-info">
                     <div class="m-name-row">
-                      <span class="m-name">N.A.N.U Smart</span>
-                      <span class="m-tag m-tag-smart">Offline Ready</span>
+                      <span class="m-name">N.A.N.U Ultra</span>
+                      <span class="m-tag m-tag-groq">120B CoT</span>
                     </div>
-                    <div class="m-desc">Full built-in AI · Runs without internet</div>
+                    <div class="m-desc">Deepest chain-of-thought reasoning & complex logic</div>
                   </div>
                   <div class="m-check-wrap">
                     <svg class="m-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
