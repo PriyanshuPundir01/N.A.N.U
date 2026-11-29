@@ -27,10 +27,18 @@
 
 <!-- N.A.N.U Animated Cyberpunk Welcoming Opening Splash -->
 <div class="intro-splash" id="introSplash">
-  <button class="intro-skip-btn" id="introSkipBtn" title="Skip animation">Skip ✕</button>
+  <!-- Interactive Cyber Background Canvas -->
+  <canvas class="intro-particle-canvas" id="introParticleCanvas"></canvas>
+
+  <!-- Controls: Sound Chime & Skip -->
+  <div class="intro-top-controls">
+    <button class="intro-sound-btn" id="introSoundBtn" title="Toggle Startup Sound" aria-label="Toggle Sound">🔊</button>
+    <button class="intro-skip-btn" id="introSkipBtn" title="Skip animation">Skip ✕</button>
+  </div>
+
   <div class="intro-content">
-    <!-- Holographic Avatar Portal -->
-    <div class="intro-portal-container">
+    <!-- Holographic Avatar Portal with 3D Tilt -->
+    <div class="intro-portal-container" id="introPortalContainer">
       <div class="intro-portal-halo"></div>
       <div class="intro-orbit-ring ring-1"></div>
       <div class="intro-orbit-ring ring-2"></div>
@@ -46,12 +54,13 @@
           playsinline
           loop
         ></video>
+        <div class="intro-scanline"></div>
         <div class="intro-video-overlay"></div>
       </div>
 
       <div class="intro-status-pill">
         <span class="pulse-dot"></span>
-        <span>NEURAL CORE ONLINE</span>
+        <span id="introStatusText">NEURAL CORE ONLINE</span>
       </div>
     </div>
 
@@ -68,11 +77,24 @@
       </div>
       <div class="intro-tagline">Neural Adaptive Network Utility • AI Companion</div>
 
-      <!-- Feature Highlights -->
-      <div class="intro-highlights">
-        <span class="intro-pill">⚡ Ultra-Fast Groq & Gemini</span>
-        <span class="intro-pill">🌐 Live Web Search</span>
-        <span class="intro-pill">🔒 End-to-End Secure</span>
+      <!-- Dynamic Context-Aware Typewriter Greeting -->
+      <div class="intro-dynamic-greeting" id="introDynamicGreeting">
+        <span class="greeting-prefix">⚡</span>
+        <span class="greeting-text" id="introGreetingText">Initializing neural networks...</span>
+        <span class="type-cursor">_</span>
+      </div>
+
+      <!-- Fast Action Launch Chips -->
+      <div class="intro-action-chips" id="introActionChips">
+        <button type="button" class="intro-action-chip" data-model="gemini-flash-lite-latest" data-icon="⚡" data-name="N.A.N.U Flash">
+          <span>⚡ Instant Chat</span>
+        </button>
+        <button type="button" class="intro-action-chip" data-model="groq/openai/gpt-oss-120b" data-icon="🧠" data-name="N.A.N.U Ultra">
+          <span>🧠 Deep Reasoning</span>
+        </button>
+        <button type="button" class="intro-action-chip" data-model="gemini-flash-latest" data-icon="🔮" data-name="N.A.N.U Pro">
+          <span>🔮 Multimodal Pro</span>
+        </button>
       </div>
 
       <!-- Energy Loading Line -->

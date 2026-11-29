@@ -2199,6 +2199,22 @@ textarea#inputBox::placeholder {
     width: 170px;
     margin-top: 14px;
   }
+
+  .intro-dynamic-greeting {
+    font-size: 11px;
+    padding: 0 16px;
+  }
+
+  .intro-action-chips {
+    gap: 6px;
+    margin-top: 12px;
+    padding: 0 12px;
+  }
+
+  .intro-action-chip {
+    font-size: 10.5px;
+    padding: 5px 11px;
+  }
 }
 
 /* =========================================================
@@ -2217,16 +2233,50 @@ textarea#inputBox::placeholder {
   transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.intro-splash.fade-out {
-  opacity: 0;
-  transform: scale(1.06);
+.intro-particle-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
+  z-index: 1;
 }
 
-.intro-skip-btn {
+.intro-top-controls {
   position: absolute;
   top: 22px;
   right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 10;
+}
+
+.intro-sound-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.8);
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.intro-sound-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #38bdf8;
+  transform: scale(1.05);
+}
+
+.intro-sound-btn.muted {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+
+.intro-skip-btn {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: rgba(255, 255, 255, 0.7);
@@ -2237,7 +2287,6 @@ textarea#inputBox::placeholder {
   cursor: pointer;
   backdrop-filter: blur(8px);
   transition: all 0.2s ease;
-  z-index: 10;
 }
 
 .intro-skip-btn:hover {
@@ -2251,13 +2300,163 @@ textarea#inputBox::placeholder {
   position: relative;
   z-index: 2;
   user-select: none;
+  perspective: 1000px;
 }
 
-/* Companion / Welcoming Opening Portal */
+/* Companion / Welcoming Opening Portal with 3D Tilt */
 .intro-portal-container {
   position: relative;
   width: 175px;
   height: 175px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: portalFloat 3.6s ease-in-out infinite;
+}
+
+.intro-scanline {
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 100%;
+  height: 35%;
+  background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.35), transparent);
+  pointer-events: none;
+  animation: scanlineSweep 2.6s linear infinite;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+
+@keyframes scanlineSweep {
+  0% {
+    top: -35%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 110%;
+    opacity: 0;
+  }
+}
+
+/* Dynamic Typewriter Greeting */
+.intro-dynamic-greeting {
+  margin-top: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  color: #38bdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(6px);
+  animation: taglineReveal 0.5s ease 0.7s forwards;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+}
+
+.greeting-prefix {
+  color: #f59e0b;
+}
+
+.greeting-text {
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.type-cursor {
+  display: inline-block;
+  animation: cursorBlink 0.9s infinite;
+  color: #38bdf8;
+  font-weight: 700;
+}
+
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Fast Action Launch Chips */
+.intro-action-chips {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: taglineReveal 0.6s ease 1s forwards;
+}
+
+.intro-action-chip {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #e2e8f0;
+  padding: 6px 14px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 20px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.intro-action-chip:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #ffffff;
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
+}
+
+/* Morph Docking Transition */
+.intro-splash.docking {
+  transition: opacity 0.6s ease, backdrop-filter 0.6s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-splash.docking .intro-portal-container {
+  transform: scale(0.55) translateY(120px) !important;
+  opacity: 0;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+}
+
+.intro-splash.docking .intro-name-wrap {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s ease;
+}
+
+.empty-companion-wrap.docked {
+  animation: companionDockIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes companionDockIn {
+  from {
+    transform: scale(1.5) translateY(-40px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.intro-splash.fade-out {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
   margin: 0 auto 20px;
   display: flex;
   align-items: center;

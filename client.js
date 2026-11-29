@@ -19,7 +19,12 @@ const STOP_ICON_HTML = `<svg class="send-icon-stop" width="13" height="13" viewB
 const $ = id => document.getElementById(id);
 const introSplash = $("introSplash");
 const introSkipBtn = $("introSkipBtn");
+const introSoundBtn = $("introSoundBtn");
 const introPortalVideo = $("introPortalVideo");
+const introPortalContainer = $("introPortalContainer");
+const introParticleCanvas = $("introParticleCanvas");
+const introGreetingText = $("introGreetingText");
+const introActionChips = $("introActionChips");
 const topbarAuthGroup = $("topbarAuthGroup");
 const authPromptModal = $("authPromptModal");
 const closeAuthPromptBtn = $("closeAuthPromptBtn");
@@ -79,33 +84,198 @@ function showAuthPrompt(desc, title) {
 function initIntroAnimation() {
   if (!introSplash) return;
   let dismissed = false;
+  let soundEnabled = localStorage.getItem("nanu_intro_sound") !== "false";
 
+  // 1. Web Audio API Startup Chime (Synthesized C-Major 7th Chord)
+  function playStartupChime() {
+    if (!soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const freqs = [523.25, 659.25, 783.99, 987.77, 1046.50]; // C5, E5, G5, B5, C6
+      const now = ctx.currentTime;
+
+      freqs.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+        gain.gain.setValueAtTime(0, now + idx * 0.08);
+        gain.gain.linearRampToValueAtTime(0.045, now + idx * 0.08 + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 1.2);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 1.3);
+      });
+    } catch (e) {}
+  }
+
+  // Update sound toggle UI
+  function updateSoundBtnUI() {
+    if (!introSoundBtn) return;
+    introSoundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+    introSoundBtn.classList.toggle("muted", !soundEnabled);
+    localStorage.setItem("nanu_intro_sound", soundEnabled);
+  }
+  updateSoundBtnUI();
+
+  if (introSoundBtn) {
+    introSoundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      updateSoundBtnUI();
+      if (soundEnabled) playStartupChime();
+    });
+  }
+
+  // 2. Autoplay Video
   if (introPortalVideo) {
     try {
       introPortalVideo.muted = true;
       const playPromise = introPortalVideo.play();
       if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          // Autoplay was prevented or postponed by browser policy
-        });
+        playPromise.then(() => {
+          setTimeout(playStartupChime, 300);
+        }).catch(() => {});
       }
     } catch (e) {}
+  } else {
+    setTimeout(playStartupChime, 300);
   }
 
-  function dismissIntro() {
+  // 3. Dynamic Typewriter Context Greeting
+  if (introGreetingText) {
+    const hour = new Date().getHours();
+    const timeGreeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    const userName = (profileName && profileName.textContent && !profileName.textContent.includes("Priyanshu Pundir"))
+      ? profileName.textContent.split(" ")[0]
+      : "Priyanshu";
+    const fullText = `Neural Core online. ${timeGreeting}, ${userName} • 5 AI models ready`;
+    let charIdx = 0;
+    introGreetingText.textContent = "";
+
+    const typeTimer = setInterval(() => {
+      if (charIdx < fullText.length) {
+        introGreetingText.textContent += fullText.charAt(charIdx);
+        charIdx++;
+      } else {
+        clearInterval(typeTimer);
+      }
+    }, 28);
+  }
+
+  // 4. Background Particle Canvas FX
+  let animId = null;
+  if (introParticleCanvas && introParticleCanvas.getContext) {
+    const ctx = introParticleCanvas.getContext("2d");
+    const dpr = window.devicePixelRatio || 1;
+    let width = (introParticleCanvas.width = window.innerWidth * dpr);
+    let height = (introParticleCanvas.height = window.innerHeight * dpr);
+
+    const particles = Array.from({ length: 32 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      radius: (Math.random() * 2 + 1) * dpr,
+      speedY: -(Math.random() * 0.8 + 0.3) * dpr,
+      speedX: (Math.random() - 0.5) * 0.4 * dpr,
+      alpha: Math.random() * 0.6 + 0.2,
+      color: Math.random() > 0.4 ? "rgba(56, 189, 248," : "rgba(168, 85, 247,"
+    }));
+
+    function renderParticles() {
+      if (dismissed) return;
+      ctx.clearRect(0, 0, width, height);
+      for (const p of particles) {
+        p.y += p.speedY;
+        p.x += p.speedX;
+        if (p.y < 0) {
+          p.y = height + 10;
+          p.x = Math.random() * width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `${p.color} ${p.alpha})`;
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 6 * dpr;
+        ctx.fill();
+      }
+      animId = requestAnimationFrame(renderParticles);
+    }
+    renderParticles();
+  }
+
+  // 5. 3D Interactive Parallax on Mouse / Touch
+  if (introPortalContainer) {
+    introSplash.addEventListener("mousemove", (e) => {
+      if (dismissed) return;
+      const xOffset = (e.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+      const yOffset = (e.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+      const rotY = xOffset * 15;
+      const rotX = -yOffset * 15;
+      introPortalContainer.style.transform = `perspective(800px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(1.03)`;
+    });
+
+    introSplash.addEventListener("mouseleave", () => {
+      if (dismissed) return;
+      introPortalContainer.style.transform = "";
+    });
+
+    // Touch tilt for mobile devices
+    introSplash.addEventListener("touchmove", (e) => {
+      if (dismissed || !e.touches[0]) return;
+      const touch = e.touches[0];
+      const xOffset = (touch.clientX - window.innerWidth / 2) / (window.innerWidth / 2);
+      const yOffset = (touch.clientY - window.innerHeight / 2) / (window.innerHeight / 2);
+      introPortalContainer.style.transform = `perspective(800px) rotateX(${(-yOffset * 10).toFixed(2)}deg) rotateY(${(xOffset * 10).toFixed(2)}deg)`;
+    }, { passive: true });
+  }
+
+  // 6. Seamless Morph Docking Transition
+  function dismissIntro(chosenModelId = null, chosenIcon = null, chosenName = null) {
     if (dismissed) return;
     dismissed = true;
+    if (animId) cancelAnimationFrame(animId);
     if (introPortalVideo) {
       try { introPortalVideo.pause(); } catch (e) {}
     }
-    introSplash.classList.add("fade-out");
+
+    if (chosenModelId) {
+      setActiveModel(chosenModelId, chosenIcon, chosenName, true);
+    }
+
+    // Trigger smooth docking morph into chat companion
+    introSplash.classList.add("docking");
+    const emptyCompanionWrap = document.querySelector(".empty-companion-wrap");
+    if (emptyCompanionWrap) {
+      emptyCompanionWrap.classList.add("docked");
+    }
+
     setTimeout(() => {
       introSplash.style.display = "none";
-    }, 550);
+      if (inputBox) inputBox.focus();
+    }, 600);
   }
 
-  // Smooth welcoming display time (~3.2s) - eye-catching yet fast
-  const timer = setTimeout(dismissIntro, 3200);
+  // Auto transition after 3.8s if user hasn't clicked
+  const timer = setTimeout(dismissIntro, 3800);
+
+  // Fast action chips click handlers
+  if (introActionChips) {
+    introActionChips.querySelectorAll(".intro-action-chip").forEach(chip => {
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearTimeout(timer);
+        const mId = chip.dataset.model;
+        const mIcon = chip.dataset.icon;
+        const mName = chip.dataset.name;
+        dismissIntro(mId, mIcon, mName);
+      });
+    });
+  }
 
   if (introSkipBtn) {
     introSkipBtn.addEventListener("click", (e) => {
@@ -115,7 +285,9 @@ function initIntroAnimation() {
     });
   }
 
-  introSplash.addEventListener("click", () => {
+  introSplash.addEventListener("click", (e) => {
+    // Avoid double dismiss on chip click
+    if (e.target.closest(".intro-action-chip") || e.target.closest(".intro-sound-btn") || e.target.closest(".intro-skip-btn")) return;
     clearTimeout(timer);
     dismissIntro();
   });
