@@ -483,8 +483,8 @@ function verify(req, res, next) {
     return next();
   }
 
-  // Graceful guest access: /api/chat is available to all users so the AI assistant always works
-  if (req.path.includes("chat") || req.baseUrl.includes("chat") || req.originalUrl.includes("chat")) {
+  // Graceful guest access: /api/chat and /api/models are available to all users so the AI assistant always works
+  if (req.path.includes("chat") || req.path.includes("models") || req.baseUrl.includes("chat") || req.originalUrl.includes("chat")) {
     req.user = { email: "guest@nanu.local", role: "guest", isGuest: true };
     return next();
   }
@@ -847,11 +847,11 @@ app.post("/api/settings", verify, requireAdmin, (req, res) => {
 app.get("/api/models", verify, (_req, res) => {
   res.json({
     models: [
-      { id: "gemini-flash-lite-latest", name: "N.A.N.U Flash — Fastest & Free", provider: "gemini", isFree: true, recommended: true },
+      { id: "gemini-flash-lite-latest", name: "N.A.N.U Flash — Fastest (Gemini)", provider: "gemini", isFree: true, recommended: true },
       { id: "groq/qwen/qwen3.8-27b", name: "Groq Speed (Qwen 27B) — Ultra Fast", provider: "groq", isFree: true },
       { id: "groq/openai/gpt-oss-120b", name: "Groq Pro (GPT-OSS 120B) — Reasoning", provider: "groq", isFree: true },
-      { id: "gemini-2.0-flash", name: "N.A.N.U Pro — Deep Reasoning & Free", provider: "gemini", isFree: true },
-      { id: "nanu-smart", name: "N.A.N.U Smart — Offline Engine", provider: "local", isFree: true }
+      { id: "gemini-flash-latest", name: "N.A.N.U Pro — Full Flash (Gemini)", provider: "gemini", isFree: true },
+      { id: "nanu-smart", name: "N.A.N.U Smart — Built-in Local Engine", provider: "local", isFree: true }
     ]
   });
 });
@@ -945,10 +945,10 @@ async function callOpenAI(messages, model, temperature, customKey, res) {
 // Call Groq Ultra-Fast LPU API
 async function callGroq(messages, model, temperature, customKey, res) {
   const key = customKey || config.groqKey || config.openaiKey;
-  let actualModel = (model || "qwen/qwen3.8-27b").replace(/^groq\//, "");
-  if (!actualModel.includes("/")) {
-    if (actualModel.includes("qwen")) actualModel = "qwen/" + actualModel;
-    else if (actualModel.includes("gpt")) actualModel = "openai/" + actualModel;
+  let actualModel = (model || "").replace(/^groq\//, "");
+  // Ensure valid Groq model name
+  if (!actualModel) {
+    actualModel = "qwen/qwen3.8-27b";
   }
   return callOpenAICompatibleAPI(
     messages,
@@ -1046,8 +1046,8 @@ async function callGemini(messages, model, customKey, res) {
   }
 
   // Model mapping & thinking mode
-  const mappedModel = model === "gemini-2.0-flash" ? "gemini-3.8-flash" : model;
-  const isThinkingModel = model === "gemini-2.0-flash" || model === "gemini-3.8-flash";
+  const mappedModel = model && model.startsWith("gemini") ? model : "gemini-flash-lite-latest";
+  const isThinkingModel = model === "gemini-2.0-flash" || model === "gemini-2.5-flash";
   if (isThinkingModel) {
     requestBody.generationConfig = {
       ...requestBody.generationConfig,
@@ -1655,20 +1655,8 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     ...cleanMessages.filter(m => m.role !== "system")
   ];
 
-  // 1. NANU Smart — routes through Gemini Flash Lite for full AI capability
-  //    Falls back to built-in local engine only if API is unavailable
+  // 1. NANU Smart — Pure Built-in Local Engine (Offline Ready, Instant Math & Time, Zero External Dependency)
   if (model === "nanu-smart") {
-    if (config.geminiKey) {
-      try {
-        console.log("[NANU Smart] Routing via Gemini Flash Lite. prompt: " + lastUserMsg.slice(0, 80));
-        await callGemini(finalMessages, "gemini-flash-lite-latest", apiKey, res);
-        res.end();
-        return;
-      } catch (err) {
-        console.warn("[NANU Smart] Gemini unavailable, using built-in engine:", err.message);
-      }
-    }
-    // Fallback to local engine when offline or no API key
     await streamFallback(lastUserMsg, res, "", clientTimeInfo);
     res.end();
     return;
@@ -1696,8 +1684,8 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
     }
   }
 
-  // 3. Groq model (Ultra-Fast LPU)
-  if (model.startsWith("groq/") || model === "qwen/qwen3.8-27b" || model === "openai/gpt-oss-120b") {
+  // 3. Groq model (Ultra-Fast LPU Engine)
+  if (model.startsWith("groq/") || model.includes("llama") || model === "qwen/qwen3.8-27b" || model === "openai/gpt-oss-120b") {
     try {
       await callGroq(finalMessages, model, temperature, apiKey, res);
       res.end();
@@ -1706,7 +1694,7 @@ app.post("/api/chat", verify, chatRateLimiter, async (req, res) => {
       console.warn("Groq service error, attempting Gemini/fallback:", err.message || err);
       if (config.geminiKey) {
         try {
-          res.write("> ℹ️ *Note: Routed to Google Gemini:* \n\n");
+          res.write("> ℹ️ *Note: Groq service busy, routed to Google Gemini:* \n\n");
           await callGemini(finalMessages, "gemini-flash-lite-latest", null, res);
           res.end();
           return;
