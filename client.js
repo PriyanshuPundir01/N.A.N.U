@@ -452,7 +452,13 @@ function renderHistory() {
 }
 
 function escapeHtml(str) {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  if (typeof str !== "string") return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function showEmpty() {
@@ -1474,6 +1480,15 @@ themeToggle.addEventListener("click", () => {
 
 sidebarToggle.addEventListener("click", toggleSidebar);
 openSidebarBtn.addEventListener("click", toggleSidebar);
+
+// Close sidebar on mobile tap outside
+if (chatArea) {
+  chatArea.addEventListener("click", () => {
+    if (window.innerWidth < 768 && sidebarOpen) {
+      toggleSidebar();
+    }
+  });
+}
 
 // Scroll-To-Bottom Floating Arrow Button
 if (scrollToBottomBtn) {

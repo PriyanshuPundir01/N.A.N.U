@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <title>N.A.N.U — Authentication</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sign in or register for N.A.N.U AI." />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#06080e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="style.css" rel="stylesheet" />
@@ -12,18 +14,22 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 100vh;
+      min-height: 100vh;
+      min-height: 100dvh;
       background: radial-gradient(circle at top left, #1a1e2d, #06080e);
       margin: 0;
+      padding: 24px 16px;
+      box-sizing: border-box;
       font-family: 'Inter', sans-serif;
     }
     .auth-container {
       background: rgba(15, 20, 34, 0.6);
       border: 1px solid var(--border-2);
       border-radius: 24px;
-      padding: 40px;
+      padding: 36px 28px;
       width: 100%;
       max-width: 400px;
+      box-sizing: border-box;
       box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
       backdrop-filter: blur(20px);
       text-align: center;

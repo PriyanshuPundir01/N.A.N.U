@@ -28,3 +28,7 @@ yarn-error.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# 6. Temporary / Generated Media
+*.mp4
+Gemini_Generated_*
