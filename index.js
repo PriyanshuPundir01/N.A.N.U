@@ -847,11 +847,11 @@ app.post("/api/settings", verify, requireAdmin, (req, res) => {
 app.get("/api/models", verify, (_req, res) => {
   res.json({
     models: [
-      { id: "nanu-smart", name: "N.A.N.U Instant — 0 ms Local Offline Engine", provider: "local", tier: 1, isFree: true },
-      { id: "groq/qwen/qwen3.8-27b", name: "N.A.N.U Turbo — 800+ tok/s (Groq LPU)", provider: "groq", tier: 2, isFree: true },
+      { id: "groq/openai/gpt-oss-120b", name: "N.A.N.U Ultra — Highest 120B CoT Reasoning (Groq LPU)", provider: "groq", tier: 1, isFree: true },
+      { id: "gemini-flash-latest", name: "N.A.N.U Pro — Deep Multimodal & Analysis (Gemini)", provider: "gemini", tier: 2, isFree: true },
       { id: "gemini-flash-lite-latest", name: "N.A.N.U Flash — Recommended Fast AI (Gemini)", provider: "gemini", tier: 3, isFree: true, recommended: true },
-      { id: "gemini-flash-latest", name: "N.A.N.U Pro — Deep Multimodal & Web Search (Gemini)", provider: "gemini", tier: 4, isFree: true },
-      { id: "groq/openai/gpt-oss-120b", name: "N.A.N.U Ultra — 120B CoT Deep Reasoning (Groq LPU)", provider: "groq", tier: 5, isFree: true }
+      { id: "groq/qwen/qwen3.8-27b", name: "N.A.N.U Turbo — 800+ tok/s Ultra Fast (Groq LPU)", provider: "groq", tier: 4, isFree: true },
+      { id: "nanu-smart", name: "N.A.N.U Instant — 0 ms Local Offline Engine", provider: "local", tier: 5, isFree: true }
     ]
   });
 });

@@ -10,7 +10,8 @@ const DEFAULT_SYS = "You are N.A.N.U, a concise, helpful, and intelligent AI ass
 
 let sysPrompt = localStorage.getItem("nanu_sys") || DEFAULT_SYS;
 let isThinkingEnabled = false;
-let isWebSearchEnabled = localStorage.getItem("nanu_web_search") !== "false";
+// Live Web Search is permanently always active in the background
+let isWebSearchEnabled = true;
 
 const SEND_ICON_HTML = `<svg class="send-icon-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>`;
 const STOP_ICON_HTML = `<svg class="send-icon-stop" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>`;
@@ -1552,43 +1553,8 @@ if (composerThinkBtn) {
   });
 }
 
-// Live Web Search toggle handlers
-const composerWebBtn = $("composerWebBtn");
-const composerWebSearchToggle = $("composerWebSearchToggle");
-const webSearchTogglePill = $("webSearchTogglePill");
-
-function updateWebSearchUI() {
-  if (composerWebBtn) {
-    composerWebBtn.classList.toggle("active", isWebSearchEnabled);
-    composerWebBtn.title = isWebSearchEnabled ? "Live Web Search (Active)" : "Live Web Search (Off)";
-  }
-  if (composerWebSearchToggle) {
-    composerWebSearchToggle.classList.toggle("active", isWebSearchEnabled);
-  }
-  if (webSearchTogglePill) {
-    webSearchTogglePill.textContent = isWebSearchEnabled ? "On" : "Off";
-  }
-  localStorage.setItem("nanu_web_search", isWebSearchEnabled);
-}
-
-if (composerWebBtn) {
-  composerWebBtn.addEventListener("click", () => {
-    isWebSearchEnabled = !isWebSearchEnabled;
-    updateWebSearchUI();
-    showToast(isWebSearchEnabled ? "Live Web Search enabled 🌐" : "Live Web Search turned off");
-  });
-}
-
-if (composerWebSearchToggle) {
-  composerWebSearchToggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    isWebSearchEnabled = !isWebSearchEnabled;
-    updateWebSearchUI();
-    showToast(isWebSearchEnabled ? "Live Web Search enabled 🌐" : "Live Web Search turned off");
-  });
-}
-
-updateWebSearchUI();
+// Live Web Search is always permanently enabled in the background
+isWebSearchEnabled = true;
 
 // -------------------------------------------------------------
 // 1. Microphone: Voice Dictation (Speech-to-Text directly into input)
